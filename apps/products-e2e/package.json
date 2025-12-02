@@ -1,0 +1,26 @@
+{
+  "name": "@nestjs-microservices-with-nx/products-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@nestjs-microservices-with-nx/products"
+    ],
+    "targets": {
+      "e2e": {
+        "executor": "@nx/jest:jest",
+        "outputs": [
+          "{projectRoot}/test-output/jest/coverage"
+        ],
+        "options": {
+          "jestConfig": "apps/products-e2e/jest.config.cts",
+          "passWithNoTests": true
+        },
+        "dependsOn": [
+          "@nestjs-microservices-with-nx/products:build",
+          "@nestjs-microservices-with-nx/products:serve"
+        ]
+      }
+    }
+  }
+}
