@@ -6,16 +6,24 @@
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
+import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { join } from 'path';
+// Define PRODUCTS_PACKAGE_NAME locally to avoid importing files outside this project's rootDir
+const PRODUCTS_PACKAGE_NAME = 'products';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  const globalPrefix = 'api';
-  app.setGlobalPrefix(globalPrefix);
-  const port = process.env.PORT || 3001;
-  await app.listen(port);
-  Logger.log(
-    `🚀 Application is running on: http://localhost:${port}/${globalPrefix}`
+  const app = await NestFactory.createMicroservice<MicroserviceOptions>(
+    AppModule,
+    {
+      transport: Transport.GRPC,
+      options: {
+        package: PRODUCTS_PACKAGE_NAME,
+        protoPath: join(__dirname, 'proto/products.proto'),
+      },
+    }
   );
+  await app.listen();
+  Logger.log(`🚀 Application is running on: gRPC channel`);
 }
 
 bootstrap();
